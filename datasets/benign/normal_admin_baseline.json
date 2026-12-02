@@ -1,0 +1,105 @@
+{
+  "dataset_metadata": {
+    "name": "Normal Administrative Baseline (Benign)",
+    "data_origin": "replayed_dataset",
+    "description": "Benign endpoint telemetry representing normal user logons, Defender LSASS scans, OneDrive Run key update, and routine PowerShell usage."
+  },
+  "events": [
+    {
+      "event_id": 4624,
+      "source": "Security",
+      "channel": "Security",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:00:00Z",
+      "TargetUserName": "alice.admin",
+      "IpAddress": "10.10.1.50",
+      "LogonType": "2",
+      "event_record_id": 5001
+    },
+    {
+      "event_id": 4672,
+      "source": "Security",
+      "channel": "Security",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:00:01Z",
+      "SubjectUserName": "SYSTEM",
+      "TargetUserName": "SYSTEM",
+      "PrivilegeList": "SeDebugPrivilege\nSeTcbPrivilege",
+      "event_record_id": 5002
+    },
+    {
+      "event_id": 1,
+      "source": "Sysmon",
+      "channel": "Microsoft-Windows-Sysmon/Operational",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:05:00Z",
+      "User": "CORP\\alice.admin",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ParentImage": "C:\\Windows\\explorer.exe",
+      "CommandLine": "powershell.exe -NoLogo -Command Get-Service",
+      "ProcessId": 2100,
+      "event_record_id": 5003
+    },
+    {
+      "event_id": 4104,
+      "source": "PowerShell",
+      "channel": "Microsoft-Windows-PowerShell/Operational",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:05:02Z",
+      "User": "CORP\\alice.admin",
+      "ScriptBlockId": "sb-5001",
+      "ScriptBlockText": "Get-Service | Where-Object { $_.Status -eq 'Running' } | Select-Object -First 5",
+      "event_record_id": 5004
+    },
+    {
+      "event_id": 3,
+      "source": "Sysmon",
+      "channel": "Microsoft-Windows-Sysmon/Operational",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:10:00Z",
+      "User": "CORP\\alice.admin",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "SourceIp": "10.10.1.50",
+      "DestinationIp": "10.10.0.10",
+      "DestinationPort": 443,
+      "Protocol": "tcp",
+      "event_record_id": 5005
+    },
+    {
+      "event_id": 22,
+      "source": "Sysmon",
+      "channel": "Microsoft-Windows-Sysmon/Operational",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:11:00Z",
+      "User": "CORP\\alice.admin",
+      "Image": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "QueryName": "learn.microsoft.com",
+      "QueryResults": "20.70.246.20",
+      "event_record_id": 5006
+    },
+    {
+      "event_id": 10,
+      "source": "Sysmon",
+      "channel": "Microsoft-Windows-Sysmon/Operational",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:12:00Z",
+      "User": "NT AUTHORITY\\SYSTEM",
+      "SourceImage": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.24080.9-0\\MsMpEng.exe",
+      "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+      "GrantedAccess": "0x1010",
+      "event_record_id": 5007
+    },
+    {
+      "event_id": 13,
+      "source": "Sysmon",
+      "channel": "Microsoft-Windows-Sysmon/Operational",
+      "hostname": "WS-ADMIN-01",
+      "timestamp": "2026-12-02T09:15:00Z",
+      "User": "CORP\\alice.admin",
+      "Image": "C:\\Users\\alice.admin\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe",
+      "TargetObject": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive",
+      "Details": "\"C:\\Users\\alice.admin\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background",
+      "event_record_id": 5008
+    }
+  ]
+}

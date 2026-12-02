@@ -1,0 +1,43 @@
+title: Unusual Parent-Child Process Relationship Involving System Utilities
+id: 5eff4abe-1878-58e2-b526-ce23ee738369
+name: th-011-unusual-parent-child
+status: stable
+rule_version: "1.0.0"
+description: Detects command interpreters (cmd.exe, powershell.exe, pwsh.exe) spawned by unexpected system or LOLBin parent processes such as wmiprvse.exe, mshta.exe, regsvr32.exe, or spoolsv.exe.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1059/003/
+tags:
+  - attack.execution
+  - attack.t1059.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  sel_parent:
+    ParentImage|endswith:
+      - \wmiprvse.exe
+      - \mshta.exe
+      - \regsvr32.exe
+      - \rundll32.exe
+      - \spoolsv.exe
+  sel_child:
+    Image|endswith:
+      - \cmd.exe
+      - \powershell.exe
+      - \pwsh.exe
+      - \wscript.exe
+      - \cscript.exe
+  condition: sel_parent and sel_child
+level: high
+confidence: suspicious
+falsepositives:
+  - Administrative WMI management scripts invoking cmd.exe or powershell.exe
+required_telemetry:
+  - Sysmon Event ID 1 or Windows Security Event ID 4688
+investigation_steps:
+  - Inspect ParentCommandLine and child CommandLine to identify the script or WMI consumer.
+  - Check whether the parent process was invoked remotely (e.g., WMI lateral movement).
+  - Review subsequent network or file events tied to the child ProcessGuid.

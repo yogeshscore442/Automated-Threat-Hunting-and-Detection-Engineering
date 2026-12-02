@@ -1,0 +1,35 @@
+title: Suspicious Registry Autorun Persistence Modification
+id: 5eb8895e-077f-548a-a848-2cbc7b0779d4
+name: th-014-registry-autorun-persistence
+status: stable
+rule_version: "1.0.0"
+description: Detects creation or modification of Windows Registry Run/RunOnce or Winlogon persistence keys (Sysmon Event IDs 12, 13, 14).
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_event
+detection:
+  selection:
+    TargetObject|contains:
+      - \CurrentVersion\Run\
+      - \CurrentVersion\RunOnce\
+      - \Winlogon\Shell
+      - \Winlogon\Userinit
+  condition: selection
+level: high
+confidence: suspicious
+falsepositives:
+  - Legitimate software installers adding startup tray agents (e.g., OneDrive, Teams)
+required_telemetry:
+  - Sysmon Event ID 12, 13, or 14
+investigation_steps:
+  - Inspect the Registry Details value (the binary or script configured to execute on logon).
+  - Verify the modifying Image path and digital signature.
+  - Check whether the target binary resides in an untrusted user-writable directory.

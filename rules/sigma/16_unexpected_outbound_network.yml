@@ -1,0 +1,45 @@
+title: Unexpected Outbound Network Connection From Scripting or LOLBin Process
+id: 9c642dfa-9ae5-549d-a15c-643496736f42
+name: th-016-unexpected-outbound-network
+status: stable
+rule_version: "1.0.0"
+description: Detects outbound TCP/UDP network connections (Sysmon Event ID 3) initiated by Windows scripting engines or Living-off-the-Land binaries (powershell, cmd, mshta, certutil, rundll32, regsvr32) to external IP addresses.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1071/001/
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  sel_proc:
+    Image|endswith:
+      - \powershell.exe
+      - \pwsh.exe
+      - \cmd.exe
+      - \mshta.exe
+      - \certutil.exe
+      - \rundll32.exe
+      - \regsvr32.exe
+  sel_internal:
+    DestinationIp|cidr:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 127.0.0.0/8
+  condition: sel_proc and not sel_internal
+level: high
+confidence: suspicious
+falsepositives:
+  - Administrative PowerShell modules querying NuGet/PSGallery or approved cloud APIs
+  - certutil.exe checking external CRL/OCSP certificate revocation servers
+required_telemetry:
+  - Sysmon Event ID 3 (NetworkConnect)
+investigation_steps:
+  - Correlate ProcessGuid with Sysmon Event ID 1 to inspect the full command line.
+  - Check DestinationIp reputation and DestinationHostname/DNS Event ID 22.
+  - Determine if payload download or C2 beaconing occurred.

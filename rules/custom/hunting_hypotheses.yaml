@@ -1,0 +1,147 @@
+hypotheses:
+  - hypothesis_id: hunt-001-compromised-account
+    title: Possible Compromised User Account
+    description: Search for failed authentication events (4625) and account lockouts (4740) to spot brute force or credential stuffing activity.
+    rationale: Multiple failed logons followed by successful logons or lockouts often precede unauthorized account takeover.
+    mitre_techniques: ["T1110", "T1078"]
+    mitre_tactics: ["credential-access", "privilege-escalation"]
+    data_sources: ["Windows Security 4625", "Windows Security 4624", "Windows Security 4740"]
+    query_params:
+      source: Security
+      event_id: 4625
+    expected_fp:
+      - Users mistyping passwords or expired cached credentials in mapped network drives
+    investigation_guidance:
+      - Group results by username and source_ip, then pivot to Event ID 4624 for the same account.
+
+  - hypothesis_id: hunt-002-privilege-assignment
+    title: Unusual Administrative Privilege Assignment
+    description: Hunt for special privilege logons (4672) and local group membership changes (4732) outside expected maintenance windows.
+    rationale: Adversaries escalate privileges or add backdoor accounts to local Administrators.
+    mitre_techniques: ["T1078", "T1098"]
+    mitre_tactics: ["privilege-escalation", "persistence"]
+    data_sources: ["Windows Security 4672", "Windows Security 4732"]
+    query_params:
+      source: Security
+      event_id: 4672
+    expected_fp:
+      - SYSTEM service startups and authorized IT administration sessions
+    investigation_guidance:
+      - Filter out NT AUTHORITY\SYSTEM and inspect interactive vs remote logons.
+
+  - hypothesis_id: hunt-003-suspicious-process-execution
+    title: Suspicious Process Execution From Staging Paths
+    description: Hunt across Sysmon Event ID 1 and Security 4688 for binaries executed from Temp, AppData, or Public folders.
+    rationale: Malware droppers and post-exploitation tools frequently stage binaries in user-writable directories.
+    mitre_techniques: ["T1204.002"]
+    mitre_tactics: ["execution"]
+    data_sources: ["Sysmon 1", "Windows Security 4688"]
+    query_params:
+      file_path: Temp
+    expected_fp:
+      - Legitimate software installers and developer test builds
+    investigation_guidance:
+      - Check parent process, digital signature, and SHA256 file hash.
+
+  - hypothesis_id: hunt-004-powershell-abuse
+    title: Potential PowerShell Script Block Abuse
+    description: Hunt PowerShell Operational logs (4104) for scripts executed on endpoints, especially containing obfuscation or web requests.
+    rationale: Fileless execution and initial stagers heavily rely on PowerShell script blocks.
+    mitre_techniques: ["T1059.001", "T1027"]
+    mitre_tactics: ["execution", "defense-evasion"]
+    data_sources: ["PowerShell 4104", "PowerShell 4103"]
+    query_params:
+      source: PowerShell
+      event_id: 4104
+    expected_fp:
+      - Local PowerShell administrative modules and profile initialization scripts
+    investigation_guidance:
+      - Inspect ScriptBlockText for DownloadString, EncodedCommand, FromBase64String, or IEX.
+
+  - hypothesis_id: hunt-005-persistence-modifications
+    title: Unusual Persistence-Related Modifications
+    description: Search Registry Run key modifications (Sysmon 13) and service/task creations for unauthorized persistence mechanisms.
+    rationale: Attackers establish survival across reboots via Run keys, services, or scheduled tasks.
+    mitre_techniques: ["T1547.001", "T1543.003", "T1053.005"]
+    mitre_tactics: ["persistence"]
+    data_sources: ["Sysmon 12/13/14", "Security 4697", "Security 4698"]
+    query_params:
+      registry_path: CurrentVersion\Run
+    expected_fp:
+      - Standard desktop productivity updaters (OneDrive, Teams, Edge)
+    investigation_guidance:
+      - Validate the target binary path referenced in Registry Details and its parent process.
+
+  - hypothesis_id: hunt-006-parent-child-anomalies
+    title: Suspicious Parent-Child Process Behavior
+    description: Search for command interpreters (powershell.exe / cmd.exe) spawned by Office applications, WMI, or script hosts.
+    rationale: Document macros and WMI lateral movement create anomalous process ancestry trees.
+    mitre_techniques: ["T1566.001", "T1059.003"]
+    mitre_tactics: ["initial-access", "execution"]
+    data_sources: ["Sysmon 1", "Windows Security 4688"]
+    query_params:
+      process_name: powershell.exe
+    expected_fp:
+      - Developer IDEs (VS Code) or authorized management scripts launching PowerShell
+    investigation_guidance:
+      - Inspect parent_process_name and full command_line for every match.
+
+  - hypothesis_id: hunt-007-remote-service-activity
+    title: Possible Remote Service or Lateral Movement Activity
+    description: Hunt for service installations (4697) and explicit credential logons (4648) indicative of remote execution (PsExec/WMI/SCM).
+    rationale: Lateral movement tools often authenticate with explicit credentials and register temporary services.
+    mitre_techniques: ["T1543.003", "T1078"]
+    mitre_tactics: ["persistence", "lateral-movement"]
+    data_sources: ["Windows Security 4697", "Windows Security 4648"]
+    query_params:
+      source: Security
+      event_id: 4697
+    expected_fp:
+      - Authorized software deployment and endpoint management agents
+    investigation_guidance:
+      - Correlate 4697 events with prior 4624 Network Logon (LogonType 3) events.
+
+  - hypothesis_id: hunt-008-outbound-network
+    title: Unusual Outbound Network Communication
+    description: Hunt Sysmon Event ID 3 connections from living-off-the-land binaries or scripting interpreters.
+    rationale: Staging and C2 channels frequently originate from powershell.exe, certutil.exe, or rundll32.exe.
+    mitre_techniques: ["T1071.001"]
+    mitre_tactics: ["command-and-control"]
+    data_sources: ["Sysmon 3"]
+    query_params:
+      source: Sysmon
+      event_id: 3
+    expected_fp:
+      - Package managers, certificate CRL checks, or internal administrative scripts
+    investigation_guidance:
+      - Pivot on destination_ip, destination_port, and process_guid to check command lines.
+
+  - hypothesis_id: hunt-009-dns-anomalies
+    title: Suspicious DNS Queries & Potential Tunneling
+    description: Hunt Sysmon Event ID 22 DNS query telemetry for unusual domains, dynamic DNS, or long encoded subdomains.
+    rationale: DNS tunneling and C2 resolution generate recognizable query patterns in endpoint DNS logs.
+    mitre_techniques: ["T1071.004"]
+    mitre_tactics: ["command-and-control"]
+    data_sources: ["Sysmon 22"]
+    query_params:
+      source: Sysmon
+      event_id: 22
+    expected_fp:
+      - Cloud telemetry endpoints or CDN subdomain hashing
+    investigation_guidance:
+      - Review querying process_name and check query frequency across hosts.
+
+  - hypothesis_id: hunt-010-credential-access-lsass
+    title: Credential Access & Defense Evasion Telemetry
+    description: Hunt for process access telemetry (Sysmon 10) or security log/audit tampering (1102 / 4719).
+    rationale: Adversaries targeting credentials or covering tracks produce high-signal Sysmon 10 and Security audit events.
+    mitre_techniques: ["T1003.001", "T1070.001", "T1562.002"]
+    mitre_tactics: ["credential-access", "defense-evasion"]
+    data_sources: ["Sysmon 10", "Windows Security 1102", "Windows Security 4719"]
+    query_params:
+      source: Sysmon
+      event_id: 10
+    expected_fp:
+      - Antivirus / EDR processes (MsMpEng.exe) performing routine memory scans
+    investigation_guidance:
+      - Verify SourceImage digital signature and GrantedAccess mask.

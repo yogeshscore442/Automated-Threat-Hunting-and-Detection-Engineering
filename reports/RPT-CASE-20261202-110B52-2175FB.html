@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RPT-CASE-20261202-110B52-2175FB - WS-FINANCE-04 Intrusion Investigation</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem auto; max-width: 960px; color: #0f172a; line-height: 1.5; }
+    h1, h2 { border-bottom: 1px solid #cbd5e1; padding-bottom: 0.3rem; }
+    .meta { background: #f8fafc; border: 1px solid #e2e8f0; padding: 1rem; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 0.5rem; text-align: left; }
+    th { background: #f1f5f9; }
+    code { background: #f1f5f9; padding: 0.1rem 0.3rem; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>ThreatHunt-X Investigation Report: WS-FINANCE-04 Intrusion Investigation</h1>
+  <div class="meta">
+    <p><strong>Report UID:</strong> <code>RPT-CASE-20261202-110B52-2175FB</code> | <strong>Case UID:</strong> <code>CASE-20261202-110B52</code></p>
+    <p><strong>Severity:</strong> CRITICAL | <strong>Risk Score:</strong> 100.0/100 | <strong>Status:</strong> open</p>
+    <p><strong>Host:</strong> WS-FINANCE-04 | <strong>User:</strong> j.miller</p>
+    <p><strong>Generated (UTC):</strong> 2026-12-02T15:36:03.116037+00:00</p>
+  </div>
+  <h2>Executive Summary</h2>
+  <p>Correlated synthetic multi-stage attack chain.</p>
+  <p><strong>Conclusion:</strong> Pending analyst sign-off.</p>
+  <h2>Detections</h2>
+  <table><thead><tr><th>Time (UTC)</th><th>Alert UID</th><th>Rule</th><th>Severity</th><th>Risk</th><th>Origin</th></tr></thead>
+  <tbody><tr><td>2026-12-02T10:07:00</td><td><code>7db7d7ad0fe4b2ea759f3673e8fc</code></td><td>Suspicious Process Access Targeting LSASS Memory</td><td>critical</td><td>100.0</td><td>synthetic</td></tr><tr><td>2026-12-02T10:08:00</td><td><code>f96bdbf9958b7a0aa509b96310af</code></td><td>Windows Security Audit Policy Modification</td><td>high</td><td>85.0</td><td>synthetic</td></tr><tr><td>2026-12-02T10:08:30</td><td><code>6a150a51e84f4bca4756d3d70ff5</code></td><td>Windows Security Event Log Cleared</td><td>critical</td><td>100.0</td><td>synthetic</td></tr></tbody></table>
+  <h2>MITRE ATT&amp;CK Techniques</h2>
+  <ul><li><strong>T1003.001</strong>: OS Credential Dumping: LSASS Memory (<em>credential-access</em>)</li><li><strong>T1070.001</strong>: Indicator Removal: Clear Windows Event Logs (<em>defense-evasion</em>)</li><li><strong>T1562.002</strong>: Impair Defenses: Disable Windows Event Logging (<em>defense-evasion</em>)</li></ul>
+  <h2>Chronological Timeline</h2>
+  <table><thead><tr><th>Time (UTC)</th><th>Type</th><th>Title</th><th>Details</th></tr></thead>
+  <tbody><tr><td>2026-12-02T10:07:00</td><td>alert</td><td>Alert: Suspicious Process Access Targeting LSASS Memory</td><td>[CRITICAL] Suspicious Process Access Targeting LSASS Memory on WS-FINANCE-04 (user=j.miller) (Risk Score: 100.0)</td></tr><tr><td>2026-12-02T10:07:00</td><td>event</td><td>Sysmon Event ID 10 (svchost_update.exe)</td><td>Host=WS-FINANCE-04, Channel=Microsoft-Windows-Sysmon/Operational</td></tr><tr><td>2026-12-02T10:08:00</td><td>alert</td><td>Alert: Windows Security Audit Policy Modification</td><td>[HIGH] Windows Security Audit Policy Modification on WS-FINANCE-04 (user=j.miller) (Risk Score: 85.0)</td></tr><tr><td>2026-12-02T10:08:00</td><td>event</td><td>Security Event ID 4719 (j.miller)</td><td>Host=WS-FINANCE-04, Channel=Security</td></tr><tr><td>2026-12-02T10:08:30</td><td>alert</td><td>Alert: Windows Security Event Log Cleared</td><td>[CRITICAL] Windows Security Event Log Cleared on WS-FINANCE-04 (user=j.miller) (Risk Score: 100.0)</td></tr><tr><td>2026-12-02T10:08:30</td><td>event</td><td>Security Event ID 1102 (j.miller)</td><td>Host=WS-FINANCE-04, Channel=Security</td></tr><tr><td>2026-12-02T10:08:30</td><td>correlation</td><td>Correlation Triggered: Credential Access &amp; Anti-Forensics Evasion Cluster</td><td>Correlates LSASS access or process tampering with audit policy tampering or Security log clearing on the same host within 30 minutes.</td></tr></tbody></table>
+  <h2>Recommendations</h2>
+  <ul><li>Validate user/host authorization for the observed actions.</li><li>Preserve raw event logs and collect volatile artifacts if unauthorized.</li><li>Update detection tuning rules if confirmed benign administrative activity.</li></ul>
+</body>
+</html>

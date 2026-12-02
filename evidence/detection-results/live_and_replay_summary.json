@@ -1,0 +1,212 @@
+{
+  "health": {
+    "status": "ok",
+    "app_name": "ThreatHunt-X",
+    "version": "1.0.0",
+    "environment": "development",
+    "host": "127.0.0.1",
+    "port": 8001,
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "is_admin": false,
+    "collector_running": false,
+    "counts": {
+      "events": 0,
+      "alerts": 0,
+      "rules": 20
+    }
+  },
+  "live_collector_poll": {
+    "Microsoft-Windows-PowerShell/Operational": {
+      "status": "healthy",
+      "ingested": 200,
+      "last_record_id": 332539
+    },
+    "Security": {
+      "status": "permission_denied",
+      "ingested": 0,
+      "error": "Access denied reading channel 'Security'. Administrator or Event Log Readers privileges are required; offline EVTX/JSON/CSV replay remains available.",
+      "last_record_id": 0
+    },
+    "Microsoft-Windows-Sysmon/Operational": {
+      "status": "permission_denied",
+      "ingested": 0,
+      "error": "Access denied reading channel 'Microsoft-Windows-Sysmon/Operational'. Administrator or Event Log Readers privileges are required; offline EVTX/JSON/CSV replay remains available.",
+      "last_record_id": 0
+    }
+  },
+  "replay_synthetic": {
+    "batch": {
+      "id": 2,
+      "source_type": "dataset",
+      "source_name": "synthetic/apt_intrusion_chain.json",
+      "data_origin": "synthetic",
+      "total_records": 21,
+      "ingested_count": 21,
+      "duplicate_count": 0,
+      "error_count": 0,
+      "status": "completed",
+      "started_at": "2026-12-02T15:36:01.465753Z",
+      "completed_at": "2026-12-02T15:36:01.478686Z"
+    },
+    "detection": {
+      "events_evaluated": 21,
+      "rules_evaluated": 20,
+      "alerts_generated": 17,
+      "alerts_suppressed": 0,
+      "correlations_created": 4,
+      "duration_ms": 141.78
+    }
+  },
+  "replay_benign": {
+    "batch": {
+      "id": 3,
+      "source_type": "dataset",
+      "source_name": "benign/normal_admin_baseline.json",
+      "data_origin": "replayed_dataset",
+      "total_records": 8,
+      "ingested_count": 8,
+      "duplicate_count": 0,
+      "error_count": 0,
+      "status": "completed",
+      "started_at": "2026-12-02T15:36:02.133431Z",
+      "completed_at": "2026-12-02T15:36:02.144984Z"
+    },
+    "detection": {
+      "events_evaluated": 8,
+      "rules_evaluated": 20,
+      "alerts_generated": 1,
+      "alerts_suppressed": 1,
+      "correlations_created": 0,
+      "duration_ms": 21.36
+    }
+  },
+  "replay_csv": {
+    "batch": {
+      "id": 4,
+      "source_type": "csv",
+      "source_name": "synthetic/network_dns_sample.csv",
+      "data_origin": "synthetic",
+      "total_records": 3,
+      "ingested_count": 3,
+      "duplicate_count": 0,
+      "error_count": 0,
+      "status": "completed",
+      "started_at": "2026-12-02T15:36:02.363422Z",
+      "completed_at": "2026-12-02T15:36:02.369433Z"
+    },
+    "detection": {
+      "events_evaluated": 3,
+      "rules_evaluated": 20,
+      "alerts_generated": 2,
+      "alerts_suppressed": 0,
+      "correlations_created": 0,
+      "duration_ms": 19.84
+    }
+  },
+  "correlations_count": 4,
+  "alerts_count": 26,
+  "dashboard": {
+    "kpis": {
+      "total_events": 232,
+      "open_alerts": 25,
+      "suppressed_alerts": 1,
+      "correlations": 4,
+      "open_cases": 1,
+      "hunts_executed": 0,
+      "active_rules": 20,
+      "total_rules": 20
+    },
+    "events_by_origin": {
+      "live_windows": 200,
+      "synthetic": 24,
+      "replayed_dataset": 8
+    },
+    "events_by_source": {
+      "PowerShell": 202,
+      "Security": 16,
+      "Sysmon": 14
+    },
+    "alerts_by_severity": {
+      "high": 16,
+      "medium": 6,
+      "critical": 3
+    },
+    "top_hosts": [
+      {
+        "hostname": "LAPTOP-OUBJLUDB",
+        "count": 200
+      },
+      {
+        "hostname": "WS-FINANCE-04",
+        "count": 21
+      },
+      {
+        "hostname": "WS-ADMIN-01",
+        "count": 8
+      },
+      {
+        "hostname": "WS-LAB-02",
+        "count": 3
+      }
+    ],
+    "top_rules": [
+      {
+        "rule_title": "Suspicious PowerShell Script Block Execution Indicators",
+        "count": 7
+      },
+      {
+        "rule_title": "Unusual DNS Query Patterns Indicating Potential Tunneling or Suspicious TLDs",
+        "count": 2
+      },
+      {
+        "rule_title": "Unexpected Outbound Network Connection From Scripting or LOLBin Process",
+        "count": 2
+      },
+      {
+        "rule_title": "Unexpected Privileged Logon With Sensitive Privileges",
+        "count": 1
+      },
+      {
+        "rule_title": "Suspicious Local User Account Creation",
+        "count": 1
+      },
+      {
+        "rule_title": "Unexpected Local Administrator Group Membership Change",
+        "count": 1
+      }
+    ],
+    "timeline": [
+      {
+        "bucket": "2026-12-02 09:00",
+        "events": 8,
+        "alerts": 0
+      },
+      {
+        "bucket": "2026-12-02 10:00",
+        "events": 21,
+        "alerts": 17
+      },
+      {
+        "bucket": "2026-12-02 11:00",
+        "events": 3,
+        "alerts": 2
+      },
+      {
+        "bucket": "2026-12-02 13:00",
+        "events": 47,
+        "alerts": 1
+      },
+      {
+        "bucket": "2026-12-02 14:00",
+        "events": 136,
+        "alerts": 5
+      },
+      {
+        "bucket": "2026-12-02 15:00",
+        "events": 17,
+        "alerts": 0
+      }
+    ]
+  }
+}

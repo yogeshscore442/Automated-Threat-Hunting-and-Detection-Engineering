@@ -1,0 +1,39 @@
+title: Unusual DNS Query Patterns Indicating Potential Tunneling or Suspicious TLDs
+id: 6d9813d8-b327-5fb4-bc91-9fac9a6032b5
+name: th-015-unusual-dns-queries
+status: stable
+rule_version: "1.0.0"
+description: Detects DNS queries (Sysmon Event ID 22) matching suspicious patterns such as excessively long encoded subdomains (>55 chars), .onion/.bit domains, or high-risk dynamic DNS providers.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1071/004/
+tags:
+  - attack.command-and-control
+  - attack.t1071.004
+logsource:
+  product: windows
+  category: dns_query
+detection:
+  sel_suspicious_tld:
+    QueryName|endswith:
+      - .onion
+      - .bit
+      - .duckdns.org
+      - .ngrok.io
+      - .trycloudflare.com
+  sel_long_label:
+    QueryName|re: ^[a-zA-Z0-9_-]{45,}\.
+  condition: sel_suspicious_tld or sel_long_label
+level: medium
+confidence: suspicious
+falsepositives:
+  - Content delivery networks (CDNs) or cloud telemetry endpoints with long UUID/hash subdomains
+  - Developers legitimately testing local tunnels with ngrok or Cloudflare Quick Tunnels
+required_telemetry:
+  - Sysmon Event ID 22 (DnsQuery)
+investigation_steps:
+  - Identify the querying process Image and command line.
+  - Inspect QueryResults to determine resolved IP addresses and frequency of queries.
+  - Check if multiple hosts in the environment query the same domain.

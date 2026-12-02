@@ -1,0 +1,45 @@
+title: Possible Process Tampering or Remote Thread Injection Indicator
+id: cfb19103-4cf1-5e87-84c0-549257040988
+name: th-020-process-tampering-indicators
+status: stable
+rule_version: "1.0.0"
+description: Detects Sysmon Event ID 25 (ProcessTampering / process hollowing or herpaderping) or Event ID 8 (CreateRemoteThread) targeting sensitive Windows processes.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1055/012/
+tags:
+  - attack.defense-evasion
+  - attack.privilege-escalation
+  - attack.t1055.012
+  - attack.t1055
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  sel_tamper:
+    EventID: 25
+  sel_remote_thread:
+    EventID: 8
+    TargetImage|endswith:
+      - \lsass.exe
+      - \svchost.exe
+      - \explorer.exe
+      - \winlogon.exe
+  filter_csrss:
+    SourceImage|endswith:
+      - \csrss.exe
+      - \services.exe
+      - \wininit.exe
+  condition: sel_tamper or (sel_remote_thread and not filter_csrss)
+level: critical
+confidence: high_confidence
+falsepositives:
+  - Certain DRM/anti-cheat or accessibility tools injecting threads into explorer.exe
+required_telemetry:
+  - Sysmon Event ID 25 (ProcessTampering) or Event ID 8 (CreateRemoteThread)
+investigation_steps:
+  - Inspect Type (Image is replaced / Image is locked) for Event ID 25 or SourceImage/StartFunction for Event ID 8.
+  - Compare on-disk binary hash against in-memory image path and verify digital signatures.
+  - Acquire volatile memory or isolate the endpoint if unauthorized injection is confirmed.

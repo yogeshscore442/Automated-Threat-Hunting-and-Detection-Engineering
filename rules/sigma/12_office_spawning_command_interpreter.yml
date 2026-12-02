@@ -1,0 +1,46 @@
+title: Microsoft Office Application Spawning Command Interpreter
+id: 7b4b4bcb-fc5f-5439-9937-80f924428b62
+name: th-012-office-spawning-shell
+status: stable
+rule_version: "1.0.0"
+description: Detects Microsoft Office applications (Word, Excel, PowerPoint, Outlook) spawning command or script interpreters, an indicator of malicious macros or exploit payloads.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+tags:
+  - attack.initial-access
+  - attack.execution
+  - attack.t1566.001
+  - attack.t1059.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  sel_office:
+    ParentImage|endswith:
+      - \winword.exe
+      - \excel.exe
+      - \powerpnt.exe
+      - \outlook.exe
+      - \onenote.exe
+  sel_shell:
+    Image|endswith:
+      - \cmd.exe
+      - \powershell.exe
+      - \pwsh.exe
+      - \wscript.exe
+      - \cscript.exe
+      - \mshta.exe
+  condition: sel_office and sel_shell
+level: critical
+confidence: high_confidence
+falsepositives:
+  - Legacy enterprise Excel/Word add-ins calling cmd.exe for COM automation
+required_telemetry:
+  - Sysmon Event ID 1 or Windows Security Event ID 4688
+investigation_steps:
+  - Obtain the Office document filename from ParentCommandLine or recent FileCreate events.
+  - Inspect the spawned interpreter's full command line and network connections.
+  - Isolate the endpoint if an unapproved macro or payload execution is confirmed.

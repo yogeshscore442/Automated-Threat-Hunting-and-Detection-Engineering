@@ -1,0 +1,40 @@
+title: Repeated Failed Authentication Attempts
+id: f36e01d6-f8df-5141-b88b-6eae416eb679
+name: th-001-repeated-failed-auth
+status: stable
+rule_version: "1.0.0"
+description: Detects 5 or more failed Windows logon events (Event ID 4625) for the same account or source IP within 5 minutes, indicating potential password guessing or misconfigured service credentials.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4625
+  condition: selection
+aggregation:
+  type: count
+  timeframe_seconds: 300
+  min_count: 5
+  group_by:
+    - hostname
+    - username
+level: medium
+confidence: suspicious
+falsepositives:
+  - Users mistyping passwords repeatedly after password rotation
+  - Misconfigured automated scripts or cached scheduled tasks with stale credentials
+required_telemetry:
+  - Windows Security Event ID 4625 (Audit Logon Failure)
+investigation_steps:
+  - Verify whether the source IP is an expected corporate workstation or external/untrusted host.
+  - Check Windows Security Event ID 4624 around the same timeframe to determine if any attempt succeeded.
+  - Confirm with the account owner if a password change recently occurred.

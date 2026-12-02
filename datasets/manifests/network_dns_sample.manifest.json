@@ -1,0 +1,10 @@
+{
+  "file": "synthetic/network_dns_sample.csv",
+  "title": "CSV Network & DNS Telemetry Sample",
+  "description": "CSV dataset containing suspicious DNS/C2 activity alongside benign Chrome DNS lookup.",
+  "data_origin": "synthetic",
+  "expected_detections": [
+    "th-015-unusual-dns-queries",
+    "th-016-unexpected-outbound-network"
+  ]
+}

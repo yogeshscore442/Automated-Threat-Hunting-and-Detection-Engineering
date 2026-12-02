@@ -1,0 +1,49 @@
+correlation_rules:
+  - correlation_id: corr-001-cred-to-exec
+    name: Credential Abuse to Post-Logon Execution Chain
+    description: Links authentication brute-force or spraying alerts with privileged logon or suspicious PowerShell/process execution on the same host within 30 minutes.
+    timeframe_seconds: 1800
+    group_by: hostname
+    stage_a_rules:
+      - th-001-repeated-failed-auth
+      - th-002-success-after-failed-auth
+      - th-003-password-spraying
+    stage_b_rules:
+      - th-004-unexpected-privileged-logon
+      - th-005-local-account-creation
+      - th-006-local-admin-group-add
+      - th-009-suspicious-powershell
+      - th-010-encoded-powershell
+    severity: critical
+
+  - correlation_id: corr-002-exec-to-persist-c2
+    name: Initial Execution to Persistence & C2 Chain
+    description: Correlates suspicious execution (Office macro, unusual parent-child, encoded PowerShell) with persistence or outbound C2 indicators on the same host within 30 minutes.
+    timeframe_seconds: 1800
+    group_by: hostname
+    stage_a_rules:
+      - th-009-suspicious-powershell
+      - th-010-encoded-powershell
+      - th-011-unusual-parent-child
+      - th-012-office-spawning-shell
+      - th-013-executable-in-temp-dir
+    stage_b_rules:
+      - th-007-unusual-service-install
+      - th-008-unexpected-scheduled-task
+      - th-014-registry-autorun-persistence
+      - th-015-unusual-dns-queries
+      - th-016-unexpected-outbound-network
+    severity: critical
+
+  - correlation_id: corr-003-cred-dump-evasion
+    name: Credential Access & Anti-Forensics Evasion Cluster
+    description: Correlates LSASS access or process tampering with audit policy tampering or Security log clearing on the same host within 30 minutes.
+    timeframe_seconds: 1800
+    group_by: hostname
+    stage_a_rules:
+      - th-017-sensitive-process-access-lsass
+      - th-020-process-tampering-indicators
+    stage_b_rules:
+      - th-018-audit-policy-modified
+      - th-019-security-log-cleared
+    severity: critical

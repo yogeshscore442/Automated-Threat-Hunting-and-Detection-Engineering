@@ -1,0 +1,16 @@
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+pydantic==2.14.4
+pydantic-settings==2.16.3
+PyYAML==6.0.4
+pySigma==2.2.0
+python-evtx==0.8.1
+pywin32==312
+python-multipart==0.0.34
+defusedxml==0.7.1
+httpx==0.29.0
+pytest==9.2.0
+ruff==0.17.6
+bandit==1.9.4
+pip-audit==2.10.1

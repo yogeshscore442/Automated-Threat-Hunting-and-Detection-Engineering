@@ -1,0 +1,42 @@
+title: Unusual Windows Service Installation From User-Writable or Interpreter Path
+id: 2355d9c3-5afe-5921-a57b-4e3bcfc933c5
+name: th-007-unusual-service-install
+status: stable
+rule_version: "1.0.0"
+description: Detects installation of a Windows service (Event ID 4697) whose binary path points to temporary, user-writable, or command-interpreter locations commonly abused for persistence or lateral movement.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4697
+  sel_suspicious_path:
+    ServiceFileName|contains:
+      - \Temp\
+      - \AppData\
+      - \Users\Public\
+      - \ProgramData\
+      - cmd.exe
+      - powershell.exe
+      - pwsh.exe
+      - mshta.exe
+  condition: selection and sel_suspicious_path
+level: high
+confidence: high_confidence
+falsepositives:
+  - Custom third-party updaters extracting temporary service installers under ProgramData
+required_telemetry:
+  - Windows Security Event ID 4697 (Audit Security System Extension)
+investigation_steps:
+  - Inspect ServiceName, ServiceFileName, and ServiceStartType.
+  - Check file hash and digital signature of the service binary on disk.
+  - Determine which process or user registered the service.

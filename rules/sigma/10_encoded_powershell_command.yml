@@ -1,0 +1,38 @@
+title: Encoded PowerShell Command Line Execution
+id: 5af98199-db7d-5951-8106-df5a649daa2b
+name: th-010-encoded-powershell
+status: stable
+rule_version: "1.0.0"
+description: Detects powershell.exe or pwsh.exe launched with encoded command parameters (-enc, -EncodedCommand, -e) commonly used to obfuscate command lines.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1027/
+tags:
+  - attack.execution
+  - attack.defense-evasion
+  - attack.t1059.001
+  - attack.t1027
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  sel_proc:
+    Image|endswith:
+      - \powershell.exe
+      - \pwsh.exe
+  sel_flag:
+    CommandLine|re: (?i)\s[-/](e|en|enc|enco|encoded|encodedcommand)\s+[A-Za-z0-9+/=]{12,}
+  condition: sel_proc and sel_flag
+level: high
+confidence: suspicious
+falsepositives:
+  - Enterprise management agents (SCCM/Intune) wrapping safe scripts with -EncodedCommand
+required_telemetry:
+  - Sysmon Event ID 1 or Windows Security Event ID 4688
+investigation_steps:
+  - Base64-decode (UTF-16LE) the argument following -EncodedCommand to inspect the underlying script.
+  - Verify the parent process (e.g., services.exe or Office app vs authorized management agent).
+  - Cross-reference PowerShell Operational Event ID 4104 for deobfuscated script block logs.

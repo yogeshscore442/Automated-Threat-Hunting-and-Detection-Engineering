@@ -1,0 +1,45 @@
+title: Suspicious Process Access Targeting LSASS Memory
+id: 1f9e0411-df99-5639-a94a-b2f1f88186da
+name: th-017-sensitive-process-access-lsass
+status: stable
+rule_version: "1.0.0"
+description: Detects non-system processes opening a handle to lsass.exe (Sysmon Event ID 10) with memory-read access masks commonly associated with credential dumping tools.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: process_access
+detection:
+  sel_target:
+    TargetImage|endswith: \lsass.exe
+    GrantedAccess:
+      - "0x1010"
+      - "0x1410"
+      - "0x1438"
+      - "0x143a"
+      - "0x1fffff"
+      - "0x1f0fff"
+  filter_legit:
+    SourceImage|endswith:
+      - \MsMpEng.exe
+      - \svchost.exe
+      - \csrss.exe
+      - \wininit.exe
+      - \taskmgr.exe
+  condition: sel_target and not filter_legit
+level: critical
+confidence: high_confidence
+falsepositives:
+  - Endpoint Detection and Response (EDR) agents or diagnostic crash-dump utilities
+required_telemetry:
+  - Sysmon Event ID 10 (ProcessAccess)
+investigation_steps:
+  - Inspect SourceImage, SourceProcessGUID, GrantedAccess, and CallTrace.
+  - Verify whether SourceImage is an authorized signed security/monitoring binary.
+  - Check for subsequent dump file creation (Sysmon 11 *.dmp) or lateral movement.

@@ -1,0 +1,44 @@
+title: Suspicious PowerShell Script Block Execution Indicators
+id: 578c2521-3594-5ac3-93d3-18f90936d7ab
+name: th-009-suspicious-powershell
+status: stable
+rule_version: "1.0.0"
+description: Detects PowerShell Script Block (4104) or Module (4103) telemetry containing high-risk download cradles, in-memory execution primitives, or defense evasion APIs.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  service: powershell
+detection:
+  sel_events:
+    EventID:
+      - 4103
+      - 4104
+  sel_keywords:
+    ScriptBlockText|contains:
+      - DownloadString
+      - DownloadFile
+      - Net.WebClient
+      - Invoke-Expression
+      - FromBase64String
+      - AmsiUtils
+      - VirtualAlloc
+      - Invoke-WebRequest
+  condition: sel_events and sel_keywords
+level: high
+confidence: suspicious
+falsepositives:
+  - Authorized DevOps automation scripts pulling artifacts via Invoke-WebRequest
+  - Security tooling or administrative diagnostic modules
+required_telemetry:
+  - Microsoft-Windows-PowerShell/Operational Event ID 4104 / 4103
+investigation_steps:
+  - Review the full ScriptBlockText across reassembled MessageNumber/MessageTotal parts if split.
+  - Decode any Base64 strings or inspect remote URLs referenced in download cradles.
+  - Check parent process and user context via ContextInfo or correlated Sysmon Event ID 1.

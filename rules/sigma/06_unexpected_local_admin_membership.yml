@@ -1,0 +1,36 @@
+title: Unexpected Local Administrator Group Membership Change
+id: 0b23f1b0-aade-5e56-8205-06a418a9912f
+name: th-006-local-admin-group-add
+status: stable
+rule_version: "1.0.0"
+description: Detects addition of an account to a privileged local security group such as Administrators or Remote Desktop Users (Event ID 4732).
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1098/
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4732
+    TargetUserName|contains:
+      - Administrators
+      - Remote Desktop Users
+      - Backup Operators
+  condition: selection
+level: high
+confidence: suspicious
+falsepositives:
+  - Approved helpdesk privilege elevation or domain group policy updates
+required_telemetry:
+  - Windows Security Event ID 4732 (Audit Security Group Management)
+investigation_steps:
+  - Check MemberSid/MemberName to identify which account was added.
+  - Verify SubjectUserName and determine whether the addition followed an approved change ticket.
+  - Review recent logons and process executions by both SubjectUserName and MemberName.

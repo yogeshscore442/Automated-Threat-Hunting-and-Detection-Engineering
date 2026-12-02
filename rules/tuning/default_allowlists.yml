@@ -1,0 +1,29 @@
+tuning_rules:
+  - tuning_id: tune-001-defender-lsass
+    name: Allow Microsoft Defender Antivirus LSASS Inspection
+    target_rule_id: th-017-sensitive-process-access-lsass
+    reason: Microsoft Defender (MsMpEng.exe) routinely inspects LSASS handles as part of normal EDR protection.
+    author: ThreatHunt-X Detection Engineering
+    enabled: true
+    conditions:
+      SourceImage: "*\\ProgramData\\Microsoft\\Windows Defender\\Platform\\*\\MsMpEng.exe"
+
+  - tuning_id: tune-002-onedrive-autorun
+    name: Allow Verified OneDrive User Run Key Updates
+    target_rule_id: th-014-registry-autorun-persistence
+    reason: Standard Microsoft OneDrive installer updates HKCU Run key from trusted AppData Microsoft OneDrive path.
+    author: ThreatHunt-X Detection Engineering
+    enabled: true
+    conditions:
+      process_path: "*\\Microsoft\\OneDrive\\OneDrive.exe"
+      registry_path: "*\\CurrentVersion\\Run\\OneDrive*"
+
+  - tuning_id: tune-003-admin-healthcheck-ps
+    name: Suppress Scheduled Local SOC Healthcheck Script
+    target_rule_id: th-009-suspicious-powershell
+    reason: Authorized local diagnostic script verified by SOC engineering team.
+    author: ThreatHunt-X Detection Engineering
+    enabled: true
+    conditions:
+      username: soc_automation
+      hostname: LAB-ADMIN-01

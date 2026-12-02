@@ -1,0 +1,36 @@
+title: Windows Security Event Log Cleared
+id: f226179f-86c7-59b3-abf8-1b7b0ac70416
+name: th-019-security-log-cleared
+status: stable
+rule_version: "1.0.0"
+description: Detects clearing of the Windows Security Event Log (Event ID 1102) or execution of wevtutil/PowerShell log clearing commands, a classic indicator of anti-forensics.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+tags:
+  - attack.defense-evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+  service: security
+detection:
+  sel_1102:
+    EventID: 1102
+  sel_wevtutil:
+    EventID: 4688
+    CommandLine|contains:
+      - wevtutil cl
+      - Clear-EventLog
+  condition: sel_1102 or sel_wevtutil
+level: critical
+confidence: high_confidence
+falsepositives:
+  - Manual log archiving/clearing by system administrators during maintenance (rare in production)
+required_telemetry:
+  - Windows Security Event ID 1102 or 4688
+investigation_steps:
+  - Identify SubjectUserName and SubjectLogonId immediately.
+  - Check remote log collectors or Sysmon/PowerShell logs prior to the log-clear timestamp to recover pre-clear context.
+  - Treat unapproved Security log clearing as a high-priority containment event.

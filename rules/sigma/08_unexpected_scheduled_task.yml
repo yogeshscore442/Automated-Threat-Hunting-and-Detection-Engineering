@@ -1,0 +1,47 @@
+title: Unexpected Scheduled Task Creation With Suspicious Action
+id: ddd2dd3d-4ddb-57ff-af6a-57bdc9d51891
+name: th-008-unexpected-scheduled-task
+status: stable
+rule_version: "1.0.0"
+description: Detects creation of scheduled tasks (Event ID 4698 or schtasks.exe process creation) referencing script interpreters or user-writable staging directories.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+detection:
+  sel_4698:
+    EventID: 4698
+    TaskContent|contains:
+      - powershell
+      - cmd.exe
+      - wscript
+      - cscript
+      - mshta
+      - \Temp\
+      - \AppData\
+      - \Users\Public\
+  sel_schtasks:
+    EventID: 4688
+    NewProcessName|endswith: \schtasks.exe
+    CommandLine|contains:
+      - /create
+      - -create
+  condition: sel_4698 or sel_schtasks
+level: medium
+confidence: suspicious
+falsepositives:
+  - Legitimate software updaters (e.g., Chrome, Edge, Adobe) or enterprise IT maintenance tasks
+required_telemetry:
+  - Windows Security Event ID 4698 or 4688
+investigation_steps:
+  - Inspect TaskName and TaskContent XML or full schtasks.exe command line.
+  - Verify the task trigger, run-as principal, and target payload binary/script.
+  - Disable and remove unauthorized tasks after preserving forensic evidence.

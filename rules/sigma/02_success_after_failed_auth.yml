@@ -1,0 +1,43 @@
+title: Successful Authentication Following Repeated Failures
+id: 8d4c914b-3ea8-5bd2-96b3-751734c4982b
+name: th-002-success-after-failed-auth
+status: stable
+rule_version: "1.0.0"
+description: Detects a successful Windows logon (Event ID 4624) preceded by 3 or more failed logons (Event ID 4625) for the same account within 10 minutes, indicating a possible successful brute-force or credential guessing attempt.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1110/
+tags:
+  - attack.credential-access
+  - attack.t1110
+  - attack.t1078
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_failed:
+    EventID: 4625
+  selection_success:
+    EventID: 4624
+  condition: selection_failed or selection_success
+aggregation:
+  type: sequence_failed_then_success
+  failure_selection: selection_failed
+  success_selection: selection_success
+  timeframe_seconds: 600
+  min_count: 3
+  group_by:
+    - hostname
+    - username
+level: high
+confidence: high_confidence
+falsepositives:
+  - Legitimate user entering wrong password multiple times before recalling the correct password
+required_telemetry:
+  - Windows Security Event ID 4625 and 4624
+investigation_steps:
+  - Compare SourceIp and LogonType between the failed 4625 events and successful 4624 event.
+  - Review post-logon activity (4688, Sysmon 1, PowerShell 4104) under the authenticated session.
+  - Contact the user out-of-band to confirm legitimate logon.

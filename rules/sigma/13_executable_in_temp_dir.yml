@@ -1,0 +1,41 @@
+title: Executable Created in Unusual Temporary or Public Directory
+id: 5567340c-a971-5969-97ea-a010280a8ca2
+name: th-013-executable-in-temp-dir
+status: stable
+rule_version: "1.0.0"
+description: Detects creation of executable or script binaries (.exe, .dll, .scr, .bat, .ps1) inside user-writable staging directories such as Users\Public, Windows\Temp, or AppData\Local\Temp.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1204/002/
+tags:
+  - attack.execution
+  - attack.t1204.002
+logsource:
+  product: windows
+  category: file_event
+detection:
+  sel_dir:
+    TargetFilename|contains:
+      - \Users\Public\
+      - \Windows\Temp\
+      - \AppData\Local\Temp\
+  sel_ext:
+    TargetFilename|endswith:
+      - .exe
+      - .dll
+      - .scr
+      - .ps1
+      - .vbs
+  condition: sel_dir and sel_ext
+level: medium
+confidence: indicator
+falsepositives:
+  - Software installers, browser updaters, and developer build tools writing temporary binaries
+required_telemetry:
+  - Sysmon Event ID 11 (FileCreate)
+investigation_steps:
+  - Identify the creating process Image and ProcessGuid.
+  - Compute or verify the file hash via Sysmon Event ID 1 or 15 if subsequently executed.
+  - Determine if the process that dropped the file originated from a browser, email client, or script interpreter.

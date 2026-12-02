@@ -1,0 +1,44 @@
+title: Unexpected Privileged Logon With Sensitive Privileges
+id: d246082b-5875-5f17-bf0c-91676f97e8dd
+name: th-004-unexpected-privileged-logon
+status: stable
+rule_version: "1.0.0"
+description: Detects assignment of high-impact special privileges (SeDebugPrivilege, SeTcbPrivilege, SeLoadDriverPrivilege, SeImpersonatePrivilege) during logon (Event ID 4672) to non-SYSTEM service accounts.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1078/
+  - https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4672
+tags:
+  - attack.privilege-escalation
+  - attack.t1078
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4672
+    PrivilegeList|contains:
+      - SeDebugPrivilege
+      - SeTcbPrivilege
+      - SeLoadDriverPrivilege
+  filter_system:
+    SubjectUserName:
+      - SYSTEM
+      - LOCAL SERVICE
+      - NETWORK SERVICE
+      - DWM-1
+      - UMFD-0
+  condition: selection and not filter_system
+level: medium
+confidence: indicator
+falsepositives:
+  - Authorized local administrators launching elevated administrative shells or installers
+  - Domain administrator maintenance windows
+required_telemetry:
+  - Windows Security Event ID 4672
+investigation_steps:
+  - Correlate SubjectLogonId with Event ID 4624/4648 to determine how the session originated (interactive vs network/remote).
+  - Verify whether the user is an authorized administrator performing scheduled maintenance.
+  - Inspect child processes spawned immediately after privilege assignment.

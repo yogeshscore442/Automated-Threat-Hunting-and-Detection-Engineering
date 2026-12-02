@@ -1,0 +1,37 @@
+title: Suspicious Local User Account Creation
+id: a1d42c65-1efe-56d1-9e57-eebc49bbb036
+name: th-005-local-account-creation
+status: stable
+rule_version: "1.0.0"
+description: Detects creation of a new local user account via Security Event ID 4720 or command-line execution of net.exe / PowerShell New-LocalUser.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  sel_event:
+    EventID: 4720
+  sel_cmd:
+    EventID: 4688
+    CommandLine|contains|all:
+      - user
+      - /add
+  condition: sel_event or sel_cmd
+level: medium
+confidence: suspicious
+falsepositives:
+  - Authorized IT onboarding scripts or endpoint provisioning workflows
+  - Local lab account setup by system administrators
+required_telemetry:
+  - Windows Security Event ID 4720 or 4688
+investigation_steps:
+  - Identify SubjectUserName (who created the account) and TargetUserName (the new account).
+  - Check for Event ID 4732 to see if the new account was immediately elevated to Administrators.
+  - Validate against IT change management tickets.

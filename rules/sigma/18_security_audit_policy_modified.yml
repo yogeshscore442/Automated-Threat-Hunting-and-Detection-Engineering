@@ -1,0 +1,38 @@
+title: Windows Security Audit Policy Modification
+id: 5e8f4d07-2123-554b-aeed-04552840963b
+name: th-018-audit-policy-modified
+status: stable
+rule_version: "1.0.0"
+description: Detects modifications to the Windows Security Audit Policy (Event ID 4719) or command-line execution of auditpol.exe removing/disabling auditing categories.
+author: ThreatHunt-X Detection Engineering
+date: 2026/12/02
+modified: 2026/12/02
+references:
+  - https://attack.mitre.org/techniques/T1562/002/
+tags:
+  - attack.defense-evasion
+  - attack.t1562.002
+logsource:
+  product: windows
+  service: security
+detection:
+  sel_4719:
+    EventID: 4719
+  sel_auditpol:
+    EventID: 4688
+    NewProcessName|endswith: \auditpol.exe
+    CommandLine|contains:
+      - /set
+      - /clear
+      - /remove
+  condition: sel_4719 or sel_auditpol
+level: high
+confidence: suspicious
+falsepositives:
+  - Authorized Group Policy (GPO) baseline enforcement or security hardening scripts
+required_telemetry:
+  - Windows Security Event ID 4719 or 4688
+investigation_steps:
+  - Identify SubjectUserName and inspect AuditPolicyChanges / CategoryId / SubcategoryId.
+  - Determine if auditing was disabled or reduced rather than strengthened.
+  - Review preceding activity by SubjectUserName for signs of unauthorized privilege use.

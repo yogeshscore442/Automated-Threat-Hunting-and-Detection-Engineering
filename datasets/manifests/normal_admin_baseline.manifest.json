@@ -1,0 +1,7 @@
+{
+  "file": "benign/normal_admin_baseline.json",
+  "title": "Normal Administrative Baseline (Benign Control)",
+  "description": "8 benign events verifying low false-positive rate and tuning allowlists for OneDrive Run key updates and Defender LSASS scans.",
+  "data_origin": "replayed_dataset",
+  "expected_detections": []
+}

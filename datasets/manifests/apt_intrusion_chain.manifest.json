@@ -1,0 +1,25 @@
+{
+  "file": "synthetic/apt_intrusion_chain.json",
+  "title": "APT Intrusion Chain (Synthetic Attack Scenario)",
+  "description": "21 synthetic Windows Security, Sysmon, and PowerShell events simulating brute-force, password spraying, Office macro PowerShell stager, persistence, C2, LSASS access, and log clearing.",
+  "data_origin": "synthetic",
+  "expected_detections": [
+    "th-001-repeated-failed-auth",
+    "th-002-success-after-failed-auth",
+    "th-003-password-spraying",
+    "th-004-unexpected-privileged-logon",
+    "th-005-local-account-creation",
+    "th-006-local-admin-group-add",
+    "th-007-unusual-service-install",
+    "th-009-suspicious-powershell",
+    "th-010-encoded-powershell",
+    "th-012-office-spawning-shell",
+    "th-013-executable-in-temp-dir",
+    "th-014-registry-autorun-persistence",
+    "th-015-unusual-dns-queries",
+    "th-016-unexpected-outbound-network",
+    "th-017-sensitive-process-access-lsass",
+    "th-018-audit-policy-modified",
+    "th-019-security-log-cleared"
+  ]
+}
